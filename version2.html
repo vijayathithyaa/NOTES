@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cloud Diary – V2</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+body{background:#f6f7fb;}
+.app{display:flex;height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:#fff;
+  padding:20px;
+  border-right:1px solid #e5e7eb;
+}
+.logo{font-size:22px;font-weight:700;color:#7c3aed;margin-bottom:30px}
+.menu li{
+  list-style:none;
+  padding:12px;
+  border-radius:10px;
+  cursor:pointer;
+  margin-bottom:8px;
+  display:flex;
+  gap:10px;
+}
+.menu li.active{background:#ede9fe;color:#7c3aed}
+.menu li:hover{background:#f3f4f6}
+
+/* Main */
+.main{flex:1;padding:40px;overflow:auto}
+.header{display:flex;justify-content:space-between;align-items:center}
+.write-btn{
+  background:#7c3aed;color:#fff;
+  padding:12px 20px;border-radius:12px;
+  border:none;cursor:pointer;
+}
+
+/* Cards */
+.card{
+  margin-top:30px;
+  background:#fff;
+  border-radius:18px;
+  padding:30px;
+  min-height:300px;
+  box-shadow:0 10px 25px rgba(0,0,0,.05)
+}
+
+/* Editor */
+.editor input, .editor textarea{
+  width:100%;
+  border:none;
+  outline:none;
+  font-size:20px;
+  margin-bottom:20px;
+}
+.editor textarea{font-size:16px;height:200px}
+.editor-actions{
+  display:flex;
+  justify-content:space-between;
+}
+.save-btn{
+  background:#a78bfa;color:#fff;
+  border:none;padding:12px 20px;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+/* Memory Item */
+.memory{
+  padding:15px;
+  border-bottom:1px solid #eee;
+}
+.memory span{font-size:14px;color:#6b7280}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">Cloud Diary</div>
+  <ul class="menu">
+    <li class="active" onclick="loadSection('all',this)">🏠 All Memories</li>
+    <li onclick="loadSection('recent',this)">🕒 Recent</li>
+    <li onclick="loadSection('fav',this)">⭐ Favourites</li>
+    <li onclick="loadSection('happy',this)">😊 Happy Mode</li>
+  </ul>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div>
+      <h1 id="title">Your Memories</h1>
+      <p id="subtitle">A safe place for your thoughts.</p>
+    </div>
+    <button class="write-btn" onclick="openEditor()">+ Write Today</button>
+  </div>
+
+  <div class="card" id="content"></div>
+</div>
+
+</div>
+
+<script>
+let currentSection="all";
+
+/* Load Section */
+function loadSection(section,el){
+  currentSection=section;
+  document.querySelectorAll(".menu li").forEach(li=>li.classList.remove("active"));
+  el.classList.add("active");
+  renderList();
+}
+
+/* Open Editor */
+function openEditor(){
+  document.getElementById("content").innerHTML=`
+    <div class="editor">
+      <div class="editor-actions">
+        <button onclick="renderList()">Cancel</button>
+        <button class="save-btn" onclick="saveMemory()">Save Memory</button>
+      </div>
+      <input id="titleInput" placeholder="Give your memory a title...">
+      <select id="mood">
+        <option value="neutral">😐 Neutral</option>
+        <option value="happy">😊 Happy</option>
+      </select>
+      <label>
+        <input type="checkbox" id="fav"> ⭐ Favourite
+      </label>
+      <textarea id="contentInput" placeholder="How are you feeling today?"></textarea>
+    </div>
+  `;
+}
+
+/* Save Memory */
+function saveMemory(){
+  const mem={
+    title:titleInput.value,
+    text:contentInput.value,
+    mood:mood.value,
+    fav:fav.checked,
+    date:new Date().toISOString()
+  };
+  const data=JSON.parse(localStorage.getItem("memories")||"[]");
+  data.push(mem);
+  localStorage.setItem("memories",JSON.stringify(data));
+  renderList();
+}
+
+/* Render List */
+function renderList(){
+  let data=JSON.parse(localStorage.getItem("memories")||"[]");
+
+  if(currentSection==="recent")
+    data=data.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  if(currentSection==="fav")
+    data=data.filter(m=>m.fav);
+
+  if(currentSection==="happy")
+    data=data.filter(m=>m.mood==="happy");
+
+  if(!data.length){
+    content.innerHTML="No entries found in this category.";
+    return;
+  }
+
+  content.innerHTML=data.map(m=>`
+    <div class="memory">
+      <h3>${m.title}</h3>
+      <span>${new Date(m.date).toDateString()} • ${m.mood}</span>
+      <p>${m.text}</p>
+    </div>
+  `).join("");
+}
+
+renderList();
+</script>
+
+</body>
+</html>

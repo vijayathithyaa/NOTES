@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ethereal Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    
+    .sidebar {
+      width: 220px;
+      background: #f3f0ff;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .sidebar h3 {
+      margin-top: 0;
+      color: #4b2aad;
+    }
+
+    .sidebar p {
+      cursor: pointer;
+      margin: 12px 0;
+    }
+
+    .sidebar p:hover {
+      color: #4b2aad;
+    }
+
+    .username {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    
+    .main {
+      flex: 1;
+      padding: 40px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    select, textarea, button {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    button {
+      background-color: #4b2aad;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #37208c;
+    }
+
+    .saved {
+      margin-top: 20px;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    
+    
+    <div class="sidebar">
+      <h3>Cloud Diary</h3>
+      <p>🏠 All Memories</p>
+      <p>🕒 Recent</p>
+      <p>⭐ Favourites</p>
+      <p>😊 Happy Mode</p>
+      <hr>
+      <p class="username" id="username"></p>
+    </div>
+
+     
+    <div class="main">
+      <h2>Give your memory a title...</h2>
+
+      <select id="mood">
+        <option>😐 Neutral</option>
+        <option>😊 Happy</option>
+        <option>😢 Sad</option>
+      </select>
+
+      <br><br>
+
+      <textarea
+        id="memory"
+        placeholder="How are you feeling today?"
+        rows="6">
+      </textarea>
+
+      <br><br>
+
+      <button onclick="saveMemory()">Save Memory</button>
+
+      <div class="saved" id="status"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // Simulating logged-in user
+    const user = {
+      displayName: "Vijay"
+    };
+
+    document.getElementById("username").innerText = user.displayName;
+
+    function saveMemory() {
+      const mood = document.getElementById("mood").value;
+      const memory = document.getElementById("memory").value;
+
+      if (memory.trim() === "") {
+        alert("Please write something!");
+        return;
+      }
+
+      console.log("Mood:", mood);
+      console.log("Memory:", memory);
+
+      document.getElementById("status").innerText = "✅ Memory Saved!";
+      document.getElementById("memory").value = "";
+    }
+  </script>
+
+</body>
+</html>
